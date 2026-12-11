@@ -9,6 +9,9 @@ backend/
   src/main/java/com/springai/backend/
     BackendApplication.java
     controller/ChatController.java
+    configuration/RateLimitConfig.java
+    service/ChatService.java
+    service/RateLimitService.java
   src/main/resources/application.properties
   pom.xml
 
@@ -24,6 +27,7 @@ frontend/
 - Spring Boot 4.2
 - Spring AI 2.1.0-M1
 - NVIDIA OpenAI-compatible API
+- Bucket4j 8.23.0
 - React 19
 - TypeScript
 
@@ -82,6 +86,22 @@ Invoke-RestMethod "http://localhost:8080/ai/generate?message=Tell%20me%20a%20jok
 ```
 
 The response is a JSON object containing the generated text under the `generation` property.
+
+### Rate limiting
+
+The `/ai/generate` endpoint uses Bucket4j to limit requests per client IP address.
+
+- Capacity: 5 requests
+- Refill: 5 requests every 5 seconds
+- Key: the client's remote IP address
+
+When the client exhausts its bucket, the endpoint returns HTTP `429 Too Many Requests` with:
+
+```text
+Rate limit exceeded. Try again later.
+```
+
+Rate-limit values are configured in `backend/src/main/java/com/springai/backend/configuration/RateLimitConfig.java`.
 
 ## Run the frontend
 
